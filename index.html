@@ -1,0 +1,777 @@
+<!DOCTYPE html>  
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Vizualizacije</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Raleway:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Raleway', sans-serif;
+  color: #222;
+  background: #fff;
+  overflow-x: hidden;
+}
+
+/* NAVBAR */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  padding: 20px 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1000;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.navbar .logo img {
+  height: 55px;
+  width: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #111;
+}
+
+.navbar .nav-links {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+.navbar .nav-links li a {
+  text-decoration: none;
+  color: #111;
+  font-weight: 500;
+  letter-spacing: 1px;
+  position: relative;
+}
+
+.navbar .nav-links li a::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: #111;
+  transition: .3s;
+}
+
+.navbar .nav-links li a:hover::after {
+  width: 100%;
+}
+
+/* HAMBURGER - desktop hidden */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.hamburger span {
+  width: 22px;
+  height: 3px;
+  background: #111;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+
+/* Hamburger animation */
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(7px, -6px);
+}
+
+/* HERO */
+.hero {
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.slides img.active {
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.overlay h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateX(-100px);
+  transition: 1s ease;
+}
+
+.overlay p {
+  font-size: 1.3rem;
+  color: #f5f5f5;
+  margin-bottom: 30px;
+  opacity: 0;
+  transform: translateX(100px);
+  transition: 1s ease;
+}
+
+.overlay a {
+  padding: 14px 32px;
+  border: 2px solid #fff;
+  border-radius: 50px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(50px);
+  transition: 1s ease;
+}
+
+.overlay a:hover {
+  background: #fff;
+  color: #111;
+}
+
+/* Sekcija Šta nudimo */
+.sta-nudimo {
+  padding: 100px 20px;
+  background: #f5f5f5;
+  text-align: center;
+}
+
+.sta-nudimo h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 2.5rem;
+  margin-bottom: 60px;
+  color: #111;
+}
+
+.sta-nudimo .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sta-nudimo .card {
+  background: #fff;
+  padding: 40px 25px;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sta-nudimo .card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+.sta-nudimo .card i {
+  font-size: 3rem;
+  color: #111;
+  margin-bottom: 20px;
+  transition: color 0.3s ease;
+}
+
+.sta-nudimo .card:hover i {
+  color: #a0522d;
+}
+
+.sta-nudimo .card h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+  color: #222;
+}
+
+.sta-nudimo .card p {
+  font-size: 1rem;
+  color: #555;
+  line-height: 1.6;
+}
+
+.rooms {
+  padding: 120px 20px;
+  background: #fafafa;
+  text-align: center;
+}
+
+.rooms h2 {
+  font-size: 2.5rem;
+  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 50px;
+}
+
+.rooms .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 30px;
+}
+
+.rooms .card {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transform: translateX(100px);
+  transition: all .8s ease, transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.rooms .card:nth-child(even) {
+  transform: translateX(-100px);
+}
+
+.rooms .card.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.rooms .card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.rooms .card h3 {
+  padding: 20px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #111;
+}
+
+.rooms .card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* LIGHTBOX */
+.lightbox {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 2000;
+}
+
+.lightbox img {
+  max-width: 80%;
+  max-height: 70%;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.lightbox-controls {
+  display: flex;
+  gap: 20px;
+}
+
+.lightbox-controls i {
+  font-size: 2rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.lightbox:target {
+  display: flex;
+}
+
+.close {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  color: #fff;
+  font-size: 2rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* PROCES */
+.proces {
+  padding: 100px 20px;
+  background: #fff;
+  text-align: center;
+}
+
+.proces h2 {
+  font-size: 2.5rem;
+  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 60px;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+
+.step {
+  flex: 1 1 250px;
+  max-width: 300px;
+  background: #fafafa;
+  padding: 40px 25px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(60px);
+  transition: all .8s ease;
+}
+
+.step.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.circle {
+  width: 60px;
+  height: 60px;
+  background: #111;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin: 0 auto 20px;
+}
+
+.step h3 {
+  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+}
+
+.step p {
+  color: #444;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* KONTAKT */
+.kontakt {
+  padding: 100px 20px;
+  background: #f8f8f8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  justify-content: center;
+}
+
+.kontakt-info {
+  flex: 1 1 300px;
+}
+
+.kontakt-info h2 {
+  font-size: 2rem;
+  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 20px;
+}
+
+.kontakt-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+  color: #222;
+}
+
+.kontakt-item i {
+  font-size: 20px;
+  color: #000;
+}
+
+.mapa {
+  flex: 1 1 400px;
+  min-height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #111;
+  color: #fff;
+  font-size: .9rem;
+}
+
+/* MEDIA QUERIES */
+
+/* Mobile - do 768px */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 15px 20px;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 250px;
+    height: 100vh;
+    flex-direction: column;
+    background: #fff;
+    padding: 80px 20px 20px;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    transition: right 0.3s ease;
+    z-index: 999;
+  }
+
+  .nav-links.active {
+    right: 0;
+  }
+
+  .nav-links li {
+    margin-bottom: 20px;
+  }
+
+  .nav-links li a {
+    font-size: 1.1rem;
+    display: block;
+    padding: 10px 0;
+  }
+
+  .hero .overlay h1 {
+    font-size: 2rem;
+  }
+
+  .hero .overlay p {
+    font-size: 1rem;
+  }
+
+  .hero .overlay a {
+    padding: 10px 24px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Extra mali ekrani - do 480px */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 10px 15px;
+  }
+
+  .nav-links {
+    width: 200px;
+    padding: 70px 15px 15px;
+  }
+
+  .hamburger span {
+    width: 20px;
+  }
+
+  .hero .overlay h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero .overlay p {
+    font-size: 0.9rem;
+  }
+
+  .hero .overlay a {
+    padding: 8px 20px;
+    font-size: 0.8rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo"><img src="vizijalogo.jpg" alt="Logo"></div>
+  <ul class="nav-links">
+    <li><a href="#">Početna</a></li>
+    <li><a href="#rooms">Usluge</a></li>
+    <li><a href="#proces">Proces</a></li>
+    <li><a href="#kontakt">Kontakt</a></li>
+  </ul>
+  <div class="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="slides">
+    <img src="slika1.png" class="active" alt="">
+    <img src="slika2.png" alt="">
+    <img src="slika3.png" alt="">
+    <img src="Image(gh5).png" alt="">
+  </div>
+  <div class="overlay">
+    <h1>Vaš prostor, naš dizajn – sve na jednom mjestu.</h1>
+    <p>3D vizualizacije · Adaptacija · Namještaj po mjeri</p>
+    <a href="#kontakt">Kontaktirajte nas</a>
+  </div>
+</section>
+
+<section class="sta-nudimo" id="o-nama">
+    <h2>Šta nudimo?</h2>
+   
+    <div class="cards">
+      <div class="card">
+        <i class="fa-solid fa-cube"></i>
+        <h3>3D vizualizacija interijera</h3>
+        <p>Realistični prikazi prostora prije početka radova – za sigurne i pametne odluke.</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-building"></i>
+        <h3>Kompletna adaptacija stanova</h3>
+        <p>Od demontaže i zidarskih radova, do instalacija, podova, keramike i završne obrade.</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-couch"></i>
+        <h3>Namještaj po mjeri</h3>
+        <p>Pločasti namještaj koji se savršeno uklapa – po vašem prostoru i stilu.</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-comments"></i>
+        <h3>Konsultacije i savjetovanje</h3>
+        <p>Niste sigurni odakle početi? Tu smo da vas vodimo korak po korak.</p>
+      </div>
+    </div>
+</section>
+
+<!-- Rooms -->
+<section class="rooms" id="rooms">
+  <h2>Inspiracija za vaš dom</h2>
+  <div class="cards">
+    <a href="#galerija-spavace" class="card"><img src="spavaca.jpg" alt=""><h3>Spavaće sobe</h3></a>
+    <a href="#galerija-kuhinje" class="card"><img src="k5.jpg" alt=""><h3>Kuhinje</h3></a>
+    <a href="#galerija-kupatila" class="card"><img src="kupatilo.jpg" alt=""><h3>Kupatila</h3></a>
+    <a href="#galerija-dnevni" class="card"><img src="Image(56).png" alt=""><h3>Dnevni boravci</h3></a>
+  </div>
+</section>
+
+<!-- Lightbox Galerije -->
+<div id="galerija-spavace" class="lightbox">
+  <a href="#" class="close">×</a>
+  <img src="a2.png" class="current" alt="">
+  <img src="a4.png" alt="">
+  <img src="D5_Image_20240228_210353.png" alt="">
+  <img src="a10.jpg" alt="">
+  <div class="lightbox-controls">
+    <i class="fa-solid fa-chevron-left prev"></i>
+    <i class="fa-solid fa-chevron-right next"></i>
+  </div>
+</div>
+
+<div id="galerija-kuhinje" class="lightbox">
+  <a href="#" class="close">×</a>
+  <img src="b1.png" class="current" alt="">
+  <img src="b2.png" alt="">
+  <img src="b3.jpg" alt="">
+  <img src="b4.png" alt="">
+  <img src="b5.png" alt="">
+  <div class="lightbox-controls">
+    <i class="fa-solid fa-chevron-left prev"></i>
+    <i class="fa-solid fa-chevron-right next"></i>
+  </div>
+</div>
+
+<div id="galerija-kupatila" class="lightbox">
+  <a href="#" class="close">×</a>
+  <img src="Image(2).png" class="current" alt="">
+  <img src="Image(5) (1).png" alt="">
+  <img src="final_render2.png" alt="">
+  <div class="lightbox-controls">
+    <i class="fa-solid fa-chevron-left prev"></i>
+    <i class="fa-solid fa-chevron-right next"></i>
+  </div>
+</div>
+
+<div id="galerija-dnevni" class="lightbox">
+  <a href="#" class="close">×</a>
+  <img src="d1.jpg" class="current" alt="">
+  <img src="dnevna.jpg" alt="">
+  <img src="Image(56).png" alt="">
+  <div class="lightbox-controls">
+    <i class="fa-solid fa-chevron-left prev"></i>
+    <i class="fa-solid fa-chevron-right next"></i>
+  </div>
+</div>
+
+<section class="proces" id="proces">
+  <h2>Kreirajmo zajedno vaš omiljeni kutak</h2>
+  <div class="steps">
+    <div class="step"><div class="circle">1</div><h3>Upoznajmo se </h3><p>Kratki razgovor o vašim željama i potrebama.</p></div>
+    <div class="step"><div class="circle">2</div><h3>Vizualizacija</h3><p>Izrada realističnih 3D prikaza vašeg budućeg prostora.</p></div>
+    <div class="step"><div class="circle">3</div><h3>Planiranje i dogovor</h3><p>Precizna ponuda i vremenski okvir.</p></div>
+    <div class="step"><div class="circle">4</div><h3>Realizacija</h3><p>Izvodimo sve radove od A do Ž.</p></div>
+    <div class="step"><div class="circle">5</div><h3>Završni dodiri</h3><p>Uređenje, namještaj po mjeri i detalji koji prave razliku.</p></div>
+  </div>
+</section>
+
+<!-- Kontakt -->
+<section class="kontakt" id="kontakt">
+  <div class="kontakt-info">
+    <h2>Spremni ste za svoju viziju prostora?</h2>
+    <div class="kontakt-item"><i class="fa-solid fa-phone"></i> 062 468 177</div>
+    <div class="kontakt-item"><i class="fa-solid fa-envelope"></i> vizijaprostora@gmail.com</div>
+    <div class="kontakt-item"><i class="fa-brands fa-instagram"></i> @3d.vizijaprostora</div>
+  </div>
+  <div class="mapa">
+    <iframe 
+        src="https://www.google.com/maps?q=Bojni%C4%8Dka%20150%2C%20Sarajevo%2071000&output=embed"
+      width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
+    </iframe>
+  </div>
+</section>
+
+<footer>© 2025 Vizija prostora. Sva prava zadržana.</footer>
+
+<script>
+// Slider
+const slides = document.querySelectorAll('.slides img');
+let cur = 0;
+setInterval(() => {
+  slides[cur].classList.remove('active');
+  cur = (cur + 1) % slides.length;
+  slides[cur].classList.add('active');
+}, 4000);
+
+// Hamburger menu
+const hamburger = document.querySelector('.hamburger');
+const navLinks = document.querySelector('.nav-links');
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('active');
+  navLinks.classList.toggle('active');
+});
+
+// Close menu when clicking on a link
+document.querySelectorAll('.nav-links li a').forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('active');
+    navLinks.classList.remove('active');
+  });
+});
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+  if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+    hamburger.classList.remove('active');
+    navLinks.classList.remove('active');
+  }
+});
+
+// Scroll animations
+const cards = document.querySelectorAll('.rooms .card');
+const steps = document.querySelectorAll('.step');
+
+function onScroll() {
+  cards.forEach(c => {
+    if (c.getBoundingClientRect().top < window.innerHeight - 100) 
+      c.classList.add('visible');
+  });
+  steps.forEach(s => {
+    if (s.getBoundingClientRect().top < window.innerHeight - 100) 
+      s.classList.add('visible');
+  });
+}
+
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+// Hero animations
+window.addEventListener('load', () => {
+  document.querySelector('.overlay h1').style.opacity = '1';
+  document.querySelector('.overlay h1').style.transform = 'translateX(0)';
+  document.querySelector('.overlay p').style.opacity = '1';
+  document.querySelector('.overlay p').style.transform = 'translateX(0)';
+  document.querySelector('.overlay a').style.opacity = '1';
+  document.querySelector('.overlay a').style.transform = 'translateY(0)';
+});
+
+// Lightbox navigation
+document.querySelectorAll('.lightbox').forEach(lb => {
+  const images = Array.from(lb.querySelectorAll('img'));
+  let index = 0;
+  
+  function show() {
+    images.forEach((img, i) => img.style.display = (i === index) ? 'block' : 'none');
+  }
+  
+  show();
+  
+  const prev = lb.querySelector('.prev');
+  const next = lb.querySelector('.next');
+  
+  if (prev) prev.addEventListener('click', () => {
+    index = (index - 1 + images.length) % images.length;
+    show();
+  });
+  
+  if (next) next.addEventListener('click', () => {
+    index = (index + 1) % images.length;
+    show();
+  });
+});
+</script>
+
+</body>
+</html>
